@@ -158,6 +158,22 @@ class CuroboControlNode(Node):
         send_goal_future.add_done_callback(noop)
 
     def _reset_to_home(self):
+        self._set_joint_positions([
+            np.pi / 2,
+            -np.pi / 2,
+            np.pi / 2,
+            -np.pi / 2,
+            -np.pi / 2,
+            -np.pi,
+        ])
+        #    -np.pi / 2,
+        #    -np.pi / 2,
+        #    -np.pi / 2,
+        #    -np.pi / 2,
+        #    -(1 / 2) * np.pi,
+        #    -np.pi,
+
+    def _set_joint_positions(self, joint_states: list):
         trajectory_msg = JointTrajectory()
         trajectory_msg.header.stamp = self.get_clock().now().to_msg()
         trajectory_msg.joint_names = [
@@ -169,14 +185,7 @@ class CuroboControlNode(Node):
             "ur5e_wrist_3_joint",
         ]
         point = JointTrajectoryPoint()
-        point.positions = [
-            -np.pi / 2,
-            -np.pi / 2,
-            -np.pi / 2,
-            -np.pi / 2,
-            -(3 / 2) * np.pi,
-            -(3 / 2) * np.pi,
-        ]
+        point.positions = joint_states
         point.time_from_start = Duration(seconds=2.0).to_msg()
         trajectory_msg.points.append(point)
 
