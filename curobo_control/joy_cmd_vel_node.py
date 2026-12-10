@@ -7,7 +7,7 @@ from sensor_msgs.msg import Joy
 
 class JoyCmdVelNode(Node):
     VEL = 0.04
-    ROT_VEL = 0.5
+    ROT_VEL = 0.25
     DEADZONE = 0.01
 
     def __init__(self) -> None:
@@ -23,7 +23,7 @@ class JoyCmdVelNode(Node):
         self._publish_timer = self.create_timer(0.2, self._publish_cmd_vel)
 
     def joy_callback(self, msg: Joy) -> None:
-        self._axes[0] = self.VEL * float(msg.axes[0])
+        self._axes[0] = -self.VEL * float(msg.axes[0])  # inverted left-right
         self._axes[1] = self.VEL * float(msg.axes[1])
         self._axes[2] = self.VEL * float(msg.axes[3])
         self._axes[3] = self.ROT_VEL * (float(msg.buttons[-3]) - float(msg.buttons[-2]))

@@ -130,6 +130,13 @@ class CuroboControlNode(Node):
         )
 
     def joint_state_callback(self, msg: JointStateMsg) -> None:
+        # /joint_states can have several publishers (e.g. joint_state_broadcaster
+        # and Isaac Sim's action graph) using different naming schemes. Only keep
+        # messages that contain every joint the planner's kinematic model needs.
+        if self.planner_ready:
+            required = self.ur5e_cfg.kinematics.kinematics_config.joint_names
+            if not set(required).issubset(msg.name):
+                return
         self.current_joint_state = msg
 
     GRIPPER_MAX = 40.0
@@ -301,9 +308,7 @@ class CuroboControlNode(Node):
 
         start_state = JointState.from_position(
             current_joint_state.unsqueeze(0),
-            joint_names=list(
-                self.current_joint_state.name[: current_joint_state.shape[0]]
-            ),
+            joint_names=list(self.ur5e_cfg.kinematics.kinematics_config.joint_names),
         )
 
         motion_gen_plan_config = MotionGenPlanConfig(
